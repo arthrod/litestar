@@ -22,6 +22,7 @@ from docutils.parsers.rst import directives
 from sphinx.addnodes import highlightlang
 
 from litestar import Litestar
+from security import safe_command
 
 if TYPE_CHECKING:
     from sphinx.application import Sphinx
@@ -128,8 +129,7 @@ def exec_examples(app_file: Path, run_configs: list[list[str]]) -> str:
             args = ["curl", "-s", f"http://127.0.0.1:{port}{url_path}", *options]
             clean_args = ["curl", f"http://127.0.0.1:8000{url_path}", *options]
 
-            proc = subprocess.run(  # noqa: PLW1510, S603
-                args,
+            proc = safe_command.run(subprocess.run, args,
                 capture_output=True,
                 text=True,
             )
