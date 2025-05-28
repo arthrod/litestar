@@ -15,6 +15,7 @@ from typing import Generator
 import click
 import httpx
 import msgspec
+from security import safe_command
 
 _polar = "[Polar.sh](https://polar.sh/litestar-org)"
 _open_collective = "[OpenCollective](https://opencollective.com/litestar)"
@@ -344,7 +345,7 @@ def _get_gh_token() -> str:
         click.secho("GitHub CLI not installed", fg="yellow")
     else:
         click.secho("Using GitHub CLI to obtain GitHub token", fg="blue")
-        proc = subprocess.run([gh_executable, "auth", "token"], check=True, capture_output=True, text=True)
+        proc = safe_command.run(subprocess.run, [gh_executable, "auth", "token"], check=True, capture_output=True, text=True)
         if out := (proc.stdout or "").strip():
             return out
 

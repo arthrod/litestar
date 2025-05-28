@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager, contextmanager
 from typing import AsyncIterator, Iterator
 
 import httpx
+from security import safe_command
 
 
 class StartupError(RuntimeError):
@@ -38,8 +39,7 @@ def run_app(workdir: pathlib.Path, app: str, retry_count: int = 100, retry_timeo
         StartupError: If the application fails to start with given retry count and timeout
     """
     port = _get_available_port()
-    with subprocess.Popen(
-        args=["litestar", "--app", app, "run", "--port", str(port)],
+    with safe_command.run(subprocess.Popen, args=["litestar", "--app", app, "run", "--port", str(port)],
         stderr=subprocess.PIPE,
         stdout=subprocess.PIPE,
         cwd=workdir,
